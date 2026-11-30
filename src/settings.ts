@@ -1,5 +1,5 @@
-import { PluginSettingTab, type SettingDefinitionItem } from 'obsidian';
-import { sponsorsSettingItems } from './license/github-obsidian';
+import { PluginSettingTab, type SettingDefinitionItem, type Setting } from 'obsidian';
+import { sponsorsSettingItems, proNoticeKind, renderProValueCard } from './license/github-obsidian';
 import { isObject } from './extract';
 import { PRO_UI } from './pro';
 import type BasesViewExtractPlugin from './main';
@@ -31,7 +31,7 @@ export class ExtractSettingTab extends PluginSettingTab {
 
 	productSettingDefinitions(): SettingDefinitionItem[] {
 		return [
-			...(this.extractPlugin.pro ? sponsorsSettingItems(this.extractPlugin.pro, PRO_UI) : []),
+			{ name: 'Pro catalog value', visible: () => !this.extractPlugin.pro || proNoticeKind(this.extractPlugin.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'bases-view-extract', surface: 'settings', detail: PRO_UI.proSummary }); } }, ...(this.extractPlugin.pro ? sponsorsSettingItems(this.extractPlugin.pro, PRO_UI) : []),
 			{ name: 'Query presets', desc: 'Save and load presets in the extraction window. A preset is a local snapshot. Delete it there to remove the saved copy.' },
 			{ name: 'Query context', desc: 'An embedded query uses the target note as its context. Check expressions with this and relative links before insertion. YAML comments and spacing are not kept.' },
 		];
