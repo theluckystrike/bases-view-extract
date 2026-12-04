@@ -25,29 +25,35 @@ export function extractConfig(config: unknown, name: string): BaseObject {
 	return { ...base, views: base.views.filter((view) => view.name === name) };
 }
 
+export function normalizeYamlSource(source: string): string {
+	if (typeof source !== 'string') return '';
+	return source.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+}
+
 export function extractYaml(source: string, name: string): ExtractResult {
 	try {
-		const config = extractConfig(parseYaml(source) as unknown, name);
+		const config = extractConfig(parseYaml(normalizeYamlSource(source)) as unknown, name);
 		const yaml = stringifyYaml(config);
-		return { config, contextWarning: /\bthis\b|\[\[|\b(?:link|file)\s*\(|\.\.\//i.test(yaml) };
+		return { config, contextWarning: /\bthis\b|\[\[|\b(?:link|file)\s*\(|(?:\.\.\/|\.\.\\)/i.test(yaml) };
 	} catch (error) {
 		return { error: error instanceof Error ? error.message : String(error) };
 	}
 }
 
 export function fenceYaml(yaml: string): string {
+	const normalized = (typeof yaml === 'string' ? yaml : '').replace(/\r\n?/g, '\n');
 	let longest = 0;
-	for (const match of yaml.matchAll(/`+/g)) longest = Math.max(longest, match[0].length);
+	for (const match of normalized.matchAll(/`+/g)) longest = Math.max(longest, match[0].length);
 	const fence = '`'.repeat(Math.max(3, longest + 1));
-	return `${fence}base\n${yaml}${yaml.endsWith('\n') ? '' : '\n'}${fence}\n`;
+	return `${fence}base\n${normalized}${normalized.endsWith('\n') ? '' : '\n'}${fence}\n`;
 }
 
 export function sectionTitle(name: string): string {
-	return name.replace(/[\r\n\u2028\u2029]/g, ' ').replace(/[\\`*_{}[\]<>#!|]/g, (c) => `\\${c}`);
+	return (typeof name === 'string' ? name : '').replace(/[\r\n\u2028\u2029]/g, ' ').replace(/[\\`*_{}[\]<>#!|]/g, (c) => `\\${c}`);
 }
 
 export function buildExtract(source: string, names: string[]): { text: string; warning: boolean } {
-	if (!names.length) throw new Error('Select a view.');
+	if (!Array.isArray(names) || !names.length) throw new Error('Select a view.');
 	if (new Set(names).size !== names.length) throw new Error('Select each view once.');
 	let warning = false;
 	const blocks = names.map((name) => {

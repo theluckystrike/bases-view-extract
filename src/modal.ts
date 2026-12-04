@@ -1,5 +1,5 @@
 import { MarkdownView, Modal, parseYaml, type EditorPosition } from 'obsidian';
-import { buildExtract, viewNames } from './extract';
+import { buildExtract, normalizeYamlSource, viewNames } from './extract';
 import { isPro, onProChange, PRO_BATCH, PRO_PRESETS, proNotice } from './pro';
 import type BasesViewExtractPlugin from './main';
 
@@ -115,7 +115,7 @@ export class ExtractModal extends Modal {
 		try {
 			const file = this.app.vault.getFileByPath(path);
 			if (!file || file.extension !== 'base') throw new Error('The Base file was not found.');
-			const source = await this.app.vault.read(file);
+			const source = normalizeYamlSource(await this.app.vault.read(file));
 			if (token !== this.request || !this.opened) return;
 			const names = viewNames(parseYaml(source) as unknown);
 			this.source = source;
@@ -221,9 +221,9 @@ export class ExtractModal extends Modal {
 			const preset = this.extractPlugin.settings.presets.find((p) => p.name === this.presetSelect.value);
 			if (!preset) throw new Error('Select a saved preset.');
 			++this.request;
-			this.source = preset.source;
+			this.source = normalizeYamlSource(preset.source);
 			this.sourcePath = preset.sourcePath;
-			this.names = viewNames(parseYaml(preset.source) as unknown);
+			this.names = viewNames(parseYaml(this.source) as unknown);
 			this.chosen = [...preset.views];
 			this.batch = preset.views.length > 1;
 			this.fromPreset = true;

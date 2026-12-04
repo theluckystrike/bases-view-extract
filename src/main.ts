@@ -13,7 +13,9 @@ export default class BasesViewExtractPlugin extends Plugin {
 	pro: SponsorsManager | null = null;
 	readonly modals = new Set<ExtractModal>();
 	private presetWrites: Promise<void> = Promise.resolve();
+	private unloaded = false;
 	async onload(): Promise<void> {
+		this.unloaded = false;
 		// First: "What's new" reads its state before the settings load (packages/hello). It does not wait.
 		setupHello(this, WHATS_NEW);
 		await this.loadSettings();
@@ -26,17 +28,20 @@ export default class BasesViewExtractPlugin extends Plugin {
 		this.register(pro.onChange(() => tab.update()));
 		this.addCommand({ id: 'extract-view', name: 'Extract a saved view', editorCallback: () => this.openExtract() });
 		this.app.workspace.onLayoutReady(() => {
-			if (this.pro !== pro) return;
+			if (this.unloaded || this.pro !== pro) return;
 			void pro.refresh();
 			this.registerInterval(window.setInterval(() => void pro.refresh(), 6 * 60 * 60 * 1000));
 		});
 	}
 	onunload(): void {
+		this.unloaded = true;
 		this.pro = null;
-		for (const modal of this.modals) modal.close();
+		for (const modal of [...this.modals]) modal.close();
+		this.modals.clear();
 		resetPro();
 	}
 	openExtract(): ExtractModal | null {
+		if (this.unloaded) return null;
 		const view = this.app.workspace.getActiveViewOfType(MarkdownView);
 		if (!view?.file) { new Notice('Open a Markdown note first.'); return null; }
 		const modal = new ExtractModal(this, view);
@@ -48,6 +53,7 @@ export default class BasesViewExtractPlugin extends Plugin {
 	}
 	/** Sync can write data.json while the plugin runs. Reload it in the write queue. */
 	async onExternalSettingsChange(): Promise<void> {
+		if (this.unloaded) return;
 		await this.queuePresetWrite(() => this.loadSettings());
 	}
 	private queuePresetWrite(write: () => Promise<void>): Promise<void> {

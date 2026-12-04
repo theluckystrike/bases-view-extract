@@ -13,9 +13,10 @@ export function normalizeSettings(saved: unknown): ExtractSettings {
 	const presets: Preset[] = [];
 	for (const value of saved.presets as unknown[]) {
 		if (!isObject(value) || typeof value.name !== 'string' || !value.name.trim() || typeof value.sourcePath !== 'string' || typeof value.source !== 'string' || !Array.isArray(value.views)) continue;
+		const name = value.name.trim();
 		const views = value.views.filter((v: unknown): v is string => typeof v === 'string' && !!v.trim());
-		if (!views.length || views.length !== value.views.length || new Set(views).size !== views.length || presets.some((p) => p.name === value.name)) continue;
-		presets.push({ name: value.name, sourcePath: value.sourcePath, source: value.source, views });
+		if (!views.length || views.length !== value.views.length || new Set(views).size !== views.length || presets.some((p) => p.name === name)) continue;
+		presets.push({ name, sourcePath: value.sourcePath.replace(/\\/g, '/'), source: value.source, views });
 	}
 	return { presets };
 }
