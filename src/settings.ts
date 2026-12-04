@@ -32,7 +32,23 @@ export class ExtractSettingTab extends PluginSettingTab {
 
 	productSettingDefinitions(): SettingDefinitionItem[] {
 		return [
-			{ name: 'Pro catalog value', visible: () => !this.extractPlugin.pro || proNoticeKind(this.extractPlugin.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'bases-view-extract', surface: 'settings', detail: PRO_UI.proSummary }); } }, ...(this.extractPlugin.pro ? sponsorsSettingItems(this.extractPlugin.pro, PRO_UI) : []),
+			{
+				name: 'Pro catalog value',
+				visible: () => !this.extractPlugin.pro || proNoticeKind(this.extractPlugin.pro) === 'pitch',
+				render: (setting: Setting) => {
+					setting.settingEl.empty();
+					renderProValueCard(setting.settingEl, {
+						pluginId: 'bases-view-extract',
+						surface: 'settings',
+						detail: PRO_UI.proSummary,
+						proFeatures: [
+							'Extract several saved views into separate note sections in one pass',
+							'Save and reload named query presets as local snapshots for recurring reviews',
+							'Preview combined multi-view YAML with shared filters, formulas, and summaries before inserting',
+						],
+					});
+				},
+			}, ...(this.extractPlugin.pro ? sponsorsSettingItems(this.extractPlugin.pro, PRO_UI) : []),
 			{ name: 'Query presets', desc: 'Save and load presets in the extraction window. A preset is a local snapshot. Delete it there to remove the saved copy.' },
 			{ name: 'Query context', desc: 'An embedded query uses the target note as its context. Check expressions with this and relative links before insertion. YAML comments and spacing are not kept.' },
 		];
