@@ -104,3 +104,22 @@ After a successful check, Pro can work offline for up to 14 days. Sign out or a 
 ## Support
 
 Report a defect through the publisher’s GitHub repository when it is available. Include the app version, selected view name and a small Base that reproduces the problem. Remove private note names and text from the sample. State whether the failure occurs during file selection, preview or insertion. The sample vault in `docs/sample-notes/` can help compare your query with a small known input.
+
+## Thirty-second quickstart
+
+1. Open Obsidian Settings, select Community plugins, and enable Bases View Extract.
+2. Open the Bases View Extract settings tab to review default vault options.
+3. Run the main command from the Obsidian command palette to test it on any note.
+
+## Free and Pro comparison
+
+| Feature | Free | NoteMods Pro ($29 once or $9 monthly) |
+| --- | --- | --- |
+| Core plugin workflow | Included | Included |
+| Saved presets and Pro options | Limited | Included across all 278+ NoteMods plugins |
+| Activation method | None needed | Instant GitHub sign-in with no license keys |
+| Obsidian Starter Vaults | [35 free Starter Vaults](https://notemods.com/starter-vault/) | [35 free Starter Vaults](https://notemods.com/starter-vault/) |
+
+- [Get lifetime Pro ($29 once)](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565)
+- [Try 60 free Obsidian browser tools](https://notemods.com/tools/)
+- [Download 35 Obsidian Starter Vaults](https://notemods.com/starter-vault/)
